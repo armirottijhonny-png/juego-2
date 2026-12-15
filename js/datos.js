@@ -3,7 +3,7 @@ var DATOS = {
   recursos: {
     comida: { nombre: "Comida", icono: "🥫" },
     agua: { nombre: "Agua", icono: "💧" },
-    materiales: { nombre: "Materiales", icono: "🔩" },
+    materiales: { nombre: "Monedas", icono: "🪙" },
     medicinas: { nombre: "Medicinas", icono: "💊" }
   },
 
@@ -32,8 +32,8 @@ var DATOS = {
       coste: { materiales: 60 }, tiempo: 10, max: 10
     },
     taller: {
-      nombre: "Taller de chatarra", icono: "🛠️",
-      texto: "Recupera materiales de las ruinas.", produce: { materiales: 8 },
+      nombre: "Taller de reparaciones", icono: "🛠️",
+      texto: "Arregla cosas y las vende: da monedas.", produce: { materiales: 8 },
       coste: { materiales: 50, comida: 20 }, tiempo: 12, max: 10
     },
     almacen: {
@@ -77,7 +77,7 @@ var DATOS = {
       coste: { materiales: 150, medicinas: 20 }, tiempo: 120, requiere: [] },
     filtros: { nombre: "Filtros de agua", icono: "🫗", texto: "+30 % de agua.",
       coste: { materiales: 200 }, tiempo: 180, requiere: [] },
-    reciclaje: { nombre: "Reciclaje", icono: "♻️", texto: "+30 % de materiales.",
+    reciclaje: { nombre: "Reciclaje", icono: "♻️", texto: "+30 % de monedas del taller.",
       coste: { materiales: 300 }, tiempo: 240, requiere: [] },
     cultivo: { nombre: "Cultivo vertical", icono: "🥬", texto: "+30 % de comida.",
       coste: { materiales: 200, agua: 100 }, tiempo: 180, requiere: ["filtros"] },
@@ -97,8 +97,8 @@ var DATOS = {
 
   eventos: [
     { id: "lluvia", texto: "🌧️ Lluvia intensa: los depósitos se llenan (+60 de agua).", efecto: { agua: 60 } },
-    { id: "saqueo", texto: "🏴 Unos saqueadores roban parte de los materiales (-15 %).", efecto: { materialesPct: -0.15 } },
-    { id: "caravana", texto: "🚚 Una caravana comercia con vosotros (+50 de comida, +40 de materiales).", efecto: { comida: 50, materiales: 40 } },
+    { id: "saqueo", texto: "🏴 Unos saqueadores roban parte de las monedas (-15 %).", efecto: { materialesPct: -0.15 } },
+    { id: "caravana", texto: "🚚 Una caravana comercia con vosotros (+50 de comida, +40 monedas).", efecto: { comida: 50, materiales: 40 } },
     { id: "botiquin", texto: "🎒 Una patrulla encuentra un botiquín (+15 medicinas).", efecto: { medicinas: 15 } },
     { id: "contaminacion", texto: "☣️ Agua contaminada: se infectan algunos supervivientes.", efecto: { infectar: 2 } },
     { id: "herido", texto: "🩹 Llega un superviviente herido pidiendo refugio.", efecto: { llegan: 1 } }
