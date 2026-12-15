@@ -46,7 +46,7 @@ h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.04em; color: var(--acento)
 .etiqueta.bien { background: var(--bien); color: #111; }
 @keyframes latido { to { opacity: 0.6; } }
 
-nav { display: grid; grid-template-columns: repeat(4, 1fr); background: #101315; border-bottom: 1px solid var(--borde); }
+nav { display: grid; grid-template-columns: repeat(5, 1fr); background: #101315; border-bottom: 1px solid var(--borde); }
 nav button {
   background: none; border: none; color: var(--suave); padding: 10px 2px; font-size: 0.85rem; cursor: pointer;
   border-bottom: 3px solid transparent;
@@ -105,3 +105,9 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
   .recurso b { font-size: 0.95rem; }
   nav button { font-size: 0.75rem; }
 }
+
+#lienzo { display: block; width: 100%; max-width: 560px; margin: 0 auto; border-radius: 12px; border: 1px solid var(--borde); cursor: pointer; touch-action: manipulation; }
+#estado-mapa { max-width: 560px; margin: 0 auto 10px; }
+#estado-mapa .en-marcha { margin-bottom: 6px; }
+.pista { text-align: center; color: var(--suave); font-size: 0.8rem; margin: 6px 0 0; }
+.modal .tarjeta { text-align: left; margin-bottom: 4px; }

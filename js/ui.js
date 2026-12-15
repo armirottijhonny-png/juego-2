@@ -5,7 +5,7 @@
   var VEL = Math.max(1, Number(new URLSearchParams(location.search).get("vel")) || 1);  // ?vel=10 para probar
 
   var e = cargar();
-  var pestana = "refugio";
+  var pestana = "mapa";
   var $ = function (id) { return document.getElementById(id); };
 
   // ---------- formato ----------
@@ -60,24 +60,50 @@
       h += '<div class="en-marcha vacio">Ninguna obra en marcha. Elige un edificio para construir o mejorar.</div>';
     }
     h += '<div class="rejilla">';
-    for (var id in DATOS.edificios) {
-      var d = DATOS.edificios[id], n = e.edificios[id];
-      var motivo = Juego.motivoNoMejorar(e, id);
-      var efecto = efectoEdificio(id, n);
-      h += '<div class="tarjeta' + (n === 0 ? " bloqueada" : "") + '">' +
-        '<div class="cabeza"><strong>' + d.icono + " " + d.nombre + '</strong><span class="nivel">' + (n ? "Nivel " + n : "Sin construir") + "</span></div>" +
-        '<div class="texto">' + d.texto + "</div>" +
-        (efecto ? '<div class="efecto">' + efecto + "</div>" : "");
-      if (n < d.max) {
-        h += '<div class="coste">' + costeHtml(Juego.coste(id, n)) + " &nbsp;⏱️ " + tiempo(Juego.tiempoObra(e, id)) + "</div>" +
-          '<button class="accion" data-mejorar="' + id + '"' + (motivo ? " disabled" : "") + ">" +
-          (motivo || (n ? "Mejorar a nivel " + (n + 1) : "Construir")) + "</button>";
-      } else {
-        h += '<div class="efecto">Nivel máximo</div>';
-      }
-      h += "</div>";
+    for (var id in DATOS.edificios) h += tarjetaEdificio(id);
+    return h + "</div>";
+  }
+
+  function tarjetaEdificio(id) {
+    var d = DATOS.edificios[id], n = e.edificios[id];
+    var motivo = Juego.motivoNoMejorar(e, id);
+    var efecto = efectoEdificio(id, n);
+    var h = '<div class="tarjeta' + (n === 0 ? " bloqueada" : "") + '">' +
+      '<div class="cabeza"><strong>' + d.icono + " " + d.nombre + '</strong><span class="nivel">' + (n ? "Nivel " + n : "Sin construir") + "</span></div>" +
+      '<div class="texto">' + d.texto + "</div>" +
+      (efecto ? '<div class="efecto">' + efecto + "</div>" : "");
+    if (e.obra && e.obra.id === id) {
+      h += '<div class="efecto">🏗️ En obras · faltan ' + tiempo(e.obra.fin - e.t) + "</div>";
+    } else if (n < d.max) {
+      h += '<div class="coste">' + costeHtml(Juego.coste(id, n)) + " &nbsp;⏱️ " + tiempo(Juego.tiempoObra(e, id)) + "</div>" +
+        '<button class="accion" data-mejorar="' + id + '"' + (motivo ? " disabled" : "") + ">" +
+        (motivo || (n ? "Mejorar a nivel " + (n + 1) : "Construir")) + "</button>";
+    } else {
+      h += '<div class="efecto">Nivel máximo</div>';
     }
     return h + "</div>";
+  }
+
+  function estadoTareas() {
+    var h = "";
+    if (e.obra) {
+      h += '<div class="en-marcha">🏗️ ' + DATOS.edificios[e.obra.id].nombre + " nivel " + (e.edificios[e.obra.id] + 1) + " · faltan " +
+        tiempo(e.obra.fin - e.t) + '<div class="barra"><i style="width:' + progreso(e.obra) + '%"></i></div></div>';
+    }
+    if (e.estudio) {
+      h += '<div class="en-marcha">🔬 ' + DATOS.investigacion[e.estudio.id].nombre + " · faltan " + tiempo(e.estudio.fin - e.t) +
+        '<div class="barra"><i style="width:' + progreso(e.estudio) + '%"></i></div></div>';
+    }
+    return h;
+  }
+
+  function vistaMapa() {
+    return '<div id="estado-mapa">' + estadoTareas() + '</div><canvas id="lienzo"></canvas>' +
+      '<p class="pista">Toca un edificio para verlo o mejorarlo.</p>';
+  }
+
+  function tocarEdificio(id) {
+    aviso("", tarjetaEdificio(id), "Cerrar");
   }
 
   function efectoEdificio(id, n) {
@@ -157,17 +183,23 @@
     }).join("") + "</ul>";
   }
 
-  var VISTAS = { refugio: vistaRefugio, poblacion: vistaPoblacion, investigacion: vistaInvestigacion, diario: vistaDiario };
+  var VISTAS = { mapa: vistaMapa, refugio: vistaRefugio, poblacion: vistaPoblacion, investigacion: vistaInvestigacion, diario: vistaDiario };
 
   function dibujar() {
     dibujarCabecera();
-    $("contenido").innerHTML = VISTAS[pestana]();
+    if (pestana === "mapa" && $("lienzo")) {
+      $("estado-mapa").innerHTML = estadoTareas();
+    } else {
+      Mapa.parar();
+      $("contenido").innerHTML = VISTAS[pestana]();
+      if (pestana === "mapa") Mapa.iniciar($("lienzo"), function () { return e; }, tocarEdificio);
+    }
     if ((e.victoria || e.derrota) && !e.finVisto) finDePartida();
   }
 
   // ---------- avisos ----------
   function aviso(titulo, cuerpo, boton) {
-    $("aviso").innerHTML = '<div class="caja"><h2>' + titulo + "</h2>" + cuerpo +
+    $("aviso").innerHTML = '<div class="caja">' + (titulo ? "<h2>" + titulo + "</h2>" : "") + cuerpo +
       '<p><button class="accion" id="cerrar-aviso">' + (boton || "Seguir") + "</button></p></div>";
     $("aviso").classList.remove("oculto");
   }
@@ -227,6 +259,7 @@
       document.querySelectorAll("#pestanas button").forEach(function (x) { x.classList.toggle("activa", x === b); });
     } else if (b.dataset.mejorar) {
       Juego.mejorar(e, b.dataset.mejorar);
+      if (b.closest("#aviso")) $("aviso").classList.add("oculto");
     } else if (b.dataset.investigar) {
       Juego.investigar(e, b.dataset.investigar);
     } else if (b.id === "cerrar-aviso") {
@@ -244,6 +277,7 @@
 
   function nuevaPartida() {
     e = Juego.nuevoEstado();
+    Mapa.reiniciar();
     guardar();
     dibujar();
   }

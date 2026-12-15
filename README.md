@@ -12,6 +12,7 @@ La partida se guarda sola en el navegador y el refugio sigue produciendo hasta 8
 ## Cómo está hecho
 - `js/datos.js`: edificios, investigación, eventos y números del equilibrio.
 - `js/juego.js`: reglas del juego (sin pantalla; se puede probar con Node).
+- `js/mapa.js`: mapa animado (solo visual): supervivientes que trabajan, exploradores que salen a las ruinas, día y noche.
 - `js/ui.js`: pantalla, botones, guardado y progreso sin conexión.
 - `css/estilo.css`: aspecto (pensado primero para móvil).
 - `pruebas/simular.js`: un jugador automático juega una partida entera; `node pruebas/simular.js 1`.
