@@ -5,7 +5,8 @@
   var VEL = Math.max(1, Number(new URLSearchParams(location.search).get("vel")) || 1);  // ?vel=10 para probar
 
   var e = cargar();
-  var pestana = "mapa";
+  var pestana = null;   // panel abierto (null = solo el mundo 3D)
+  var TITULOS = { refugio: "🏚️ Edificios", poblacion: "👥 Población", investigacion: "🔬 Investigación", diario: "📓 Diario" };
   var $ = function (id) { return document.getElementById(id); };
 
   // ---------- formato ----------
@@ -97,11 +98,6 @@
     return h;
   }
 
-  function vistaMapa() {
-    return '<div id="estado-mapa">' + estadoTareas() + '</div><canvas id="lienzo"></canvas>' +
-      '<p class="pista">Toca un edificio para verlo o mejorarlo.</p>';
-  }
-
   function tocarEdificio(id) {
     aviso("", tarjetaEdificio(id), "Cerrar");
   }
@@ -183,16 +179,15 @@
     }).join("") + "</ul>";
   }
 
-  var VISTAS = { mapa: vistaMapa, refugio: vistaRefugio, poblacion: vistaPoblacion, investigacion: vistaInvestigacion, diario: vistaDiario };
+  var VISTAS = { refugio: vistaRefugio, poblacion: vistaPoblacion, investigacion: vistaInvestigacion, diario: vistaDiario };
 
   function dibujar() {
     dibujarCabecera();
-    if (pestana === "mapa" && $("lienzo")) {
-      $("estado-mapa").innerHTML = estadoTareas();
-    } else {
-      Mapa.parar();
+    $("tareas").innerHTML = estadoTareas();
+    if (pestana) {
+      var desplazado = $("contenido").scrollTop;
       $("contenido").innerHTML = VISTAS[pestana]();
-      if (pestana === "mapa") Mapa.iniciar($("lienzo"), function () { return e; }, tocarEdificio);
+      $("contenido").scrollTop = desplazado;
     }
     if ((e.victoria || e.derrota) && !e.finVisto) finDePartida();
   }
@@ -254,9 +249,14 @@
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest("button");
     if (!b) return;
-    if (b.dataset.pestana) {
-      pestana = b.dataset.pestana;
-      document.querySelectorAll("#pestanas button").forEach(function (x) { x.classList.toggle("activa", x === b); });
+    if (b.dataset.panel) {
+      pestana = b.dataset.panel;
+      $("panel-titulo").textContent = TITULOS[pestana];
+      $("panel").classList.remove("oculto");
+      $("contenido").scrollTop = 0;
+    } else if (b.id === "cerrar-panel") {
+      pestana = null;
+      $("panel").classList.add("oculto");
     } else if (b.dataset.mejorar) {
       Juego.mejorar(e, b.dataset.mejorar);
       if (b.closest("#aviso")) $("aviso").classList.add("oculto");
@@ -277,7 +277,7 @@
 
   function nuevaPartida() {
     e = Juego.nuevoEstado();
-    Mapa.reiniciar();
+    if (window.Mundo) window.Mundo.reiniciar();
     guardar();
     dibujar();
   }
@@ -295,6 +295,16 @@
   setInterval(guardar, 5000);
   window.addEventListener("beforeunload", guardar);
   document.addEventListener("visibilitychange", function () { if (document.hidden) guardar(); });
+
+  // El mundo 3D (js/mundo3d.js) usa esto para leer el estado y avisar de cambios.
+  window.Refugio = {
+    estado: function () { return e; },
+    guardar: guardar,
+    dibujar: dibujar,
+    ficha: tocarEdificio,
+    abrirPanel: function (id) { var b = document.querySelector('[data-panel="' + id + '"]'); if (b) b.click(); },
+    tiempo: tiempo, costeHtml: costeHtml
+  };
 
   dibujar();
 })();

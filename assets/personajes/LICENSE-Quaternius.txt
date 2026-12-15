@@ -1,0 +1,3 @@
+Personajes, trajes, peinados y animaciones de Quaternius (https://quaternius.com), licencia CC0 1.0:
+Universal Base Characters, Modular Character Outfits - Fantasy, Universal Animation Library 1 y 2.
+Texturas reducidas a 1024 px para móviles.

@@ -1,0 +1,3 @@
+Modelos 3D de Kenney (www.kenney.nl), del Starter Kit City Builder:
+https://github.com/KenneyNL/Starter-Kit-City-Builder
+Licencia CC0 1.0 (dominio público): https://creativecommons.org/publicdomain/zero/1.0/
