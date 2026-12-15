@@ -189,6 +189,12 @@
     try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch (err) { /* sin espacio: se sigue jugando */ }
   }
   function cargar() {
+    var params = new URLSearchParams(location.search);
+    if (params.has("nueva")) {   // index.html?nueva=1 empieza una partida desde cero
+      try { localStorage.removeItem(CLAVE); } catch (err) { /* navegador sin almacenamiento */ }
+      params.delete("nueva");
+      history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : ""));
+    }
     var txt = null;
     try { txt = localStorage.getItem(CLAVE); } catch (err) { /* navegador sin almacenamiento */ }
     if (!txt) return Juego.nuevoEstado();
